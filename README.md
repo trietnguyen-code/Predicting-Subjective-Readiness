@@ -22,6 +22,9 @@ Mean absolute error (MAE) in readiness points; lower is better.
 | Extra Trees, with personal baselines | 0.984 | 1.185 |
 | Extra Trees, three readiness features only | 0.995 | 1.149 |
 
+n/a: AR(1) is fitted to each participant's own earlier days, so it cannot be trained for an unseen participant. The
+generic Extra Trees model, which omits the personal baselines, is evaluated only on unseen participants.
+
 - Extra Trees is the most accurate of ten learning algorithms, but its advantage over persistence is not established
   (participant-clustered 95% CI of the difference: -0.231 to +0.046), and AR(1) is on par with it.
 - Personal baselines help 11 of 16 unseen participants (sign test p = 0.210). An untrained equal blend is more accurate
