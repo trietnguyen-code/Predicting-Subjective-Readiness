@@ -1,0 +1,44 @@
+# All settings of the experiments. Paths are relative to this file.
+paths:
+  raw: data/raw
+  daily: data/processed/pmdata_daily.parquet
+  hourly: data/processed/pmdata_hourly.parquet
+  results: results
+
+min_recorded_days: 7              # a transition needs more than this many recorded days so far
+train_fraction: 0.70
+seeds: [0, 1, 2, 3, 4]
+
+models:
+  Ridge:         {alpha: 1.0}
+  Elastic Net:   {alpha: 0.01, l1_ratio: 0.5, max_iter: 5000}
+  k-NN:          {n_neighbors: 15}
+  Decision Tree: {max_depth: 12, min_samples_leaf: 10}
+  Random Forest: {n_estimators: 300, min_samples_leaf: 5}
+  Extra Trees:   {n_estimators: 300, min_samples_leaf: 5}
+  HistGB:        {max_iter: 300, learning_rate: 0.05}
+  LightGBM:      {n_estimators: 500, learning_rate: 0.03, num_leaves: 31, subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8}
+  XGBoost:       {n_estimators: 500, learning_rate: 0.03, max_depth: 6, subsample: 0.8, colsample_bytree: 0.8, tree_method: hist}
+  Small MLP:     {hidden_layer_sizes: [64, 32], max_iter: 300, early_stopping: true}
+
+explain:
+  model: Extra Trees
+  deletion_steps: 20              # features are replaced one after another, k = 1 ... 20
+  random_rankings: 100            # random deletion is averaged over this many orders
+  treeshap_rows: 200
+  local_rows: 50                  # rows explained by KernelSHAP and LIME
+  kernelshap_background: 50
+  kernelshap_samples: 300
+  lime_perturbations: 1000
+  permutation_repeats: 3
+
+lopo:
+  model: Extra Trees
+  seed: 0
+  posthoc_excluded: [p03, p05, p13]
+
+bootstrap: {resamples: 5000, seed: 0}
+
+robustness:
+  stability_splits: 20            # random halves of the participants
+  workers: 4                      # processes used for the splits
