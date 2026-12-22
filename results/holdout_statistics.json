@@ -1,0 +1,59 @@
+{
+  "best_model": "Extra Trees",
+  "n_train": 920,
+  "n_test": 404,
+  "within_1_point": {
+    "Extra Trees": 0.6188118811881188,
+    "Persistence": 0.7376237623762376
+  },
+  "comparisons_seed0": {
+    "Extra Trees vs Persistence": {
+      "mean_difference": -0.10059256874634342,
+      "cluster_ci95": [
+        -0.23112333730481222,
+        0.04560332083658128
+      ],
+      "share_of_resamples_better": 0.9138,
+      "t": -2.108826853167851,
+      "t_p": 0.03557600778777828,
+      "wilcoxon_W": 38319.0,
+      "wilcoxon_p": 0.27083667111480847
+    },
+    "Extra Trees vs Personal mean": {
+      "mean_difference": -0.20022269736593573,
+      "cluster_ci95": [
+        -0.5070200175580113,
+        -0.00038174360908911663
+      ],
+      "share_of_resamples_better": 0.9756,
+      "t": -6.250141339670586,
+      "t_p": 1.0449390439695452e-09,
+      "wilcoxon_W": 29320.0,
+      "wilcoxon_p": 8.098516016922764e-07
+    },
+    "Extra Trees vs Equal blend": {
+      "mean_difference": -0.05593668485316401,
+      "cluster_ci95": [
+        -0.16823277550395474,
+        0.0470934697342944
+      ],
+      "share_of_resamples_better": 0.831,
+      "t": -2.2472182265618272,
+      "t_p": 0.025166471737714587,
+      "wilcoxon_W": 36781.0,
+      "wilcoxon_p": 0.07908336120680737
+    },
+    "Extra Trees vs AR(1)": {
+      "mean_difference": 0.005223803675527592,
+      "cluster_ci95": [
+        -0.09327115124863566,
+        0.0829886616040099
+      ],
+      "share_of_resamples_better": 0.4224,
+      "t": 0.2743794045327501,
+      "t_p": 0.7839336601828553,
+      "wilcoxon_W": 38914.0,
+      "wilcoxon_p": 0.39655913438855783
+    }
+  }
+}

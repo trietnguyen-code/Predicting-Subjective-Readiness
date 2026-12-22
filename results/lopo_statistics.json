@@ -1,0 +1,102 @@
+{
+  "Personalized vs Generic (all_16)": {
+    "mean_difference": -0.052908608878874996,
+    "ci95": [
+      -0.13478276379633905,
+      0.03758183856125
+    ],
+    "people_better": 11,
+    "people": 16,
+    "sign_test_p": 0.210113525390625
+  },
+  "Personalized vs Generic (posthoc_13)": {
+    "mean_difference": -0.09374624812838463,
+    "ci95": [
+      -0.16990829183339043,
+      -0.015101861592088506
+    ],
+    "people_better": 10,
+    "people": 13,
+    "sign_test_p": 0.09228515625
+  },
+  "Personalized vs Persistence (all_16)": {
+    "mean_difference": 0.0770460868090625,
+    "ci95": [
+      -0.10925452091677344,
+      0.33115861917744366
+    ],
+    "people_better": 10,
+    "people": 16,
+    "sign_test_p": 0.454498291015625
+  },
+  "Personalized vs Persistence (posthoc_13)": {
+    "mean_difference": -0.08171971296176925,
+    "ci95": [
+      -0.1698931185344154,
+      0.018758986453696114
+    ],
+    "people_better": 10,
+    "people": 13,
+    "sign_test_p": 0.09228515625
+  },
+  "Personalized vs Equal blend (all_16)": {
+    "mean_difference": 0.14739242230275,
+    "ci95": [
+      0.044879868728828126,
+      0.27057185236629056
+    ],
+    "people_better": 7,
+    "people": 16,
+    "sign_test_p": 0.803619384765625
+  },
+  "Personalized vs Equal blend (posthoc_13)": {
+    "mean_difference": 0.07350247229376923,
+    "ci95": [
+      0.009469672008721152,
+      0.14356137752836137
+    ],
+    "people_better": 7,
+    "people": 13,
+    "sign_test_p": 1.0
+  },
+  "Equal blend vs Persistence (all_16)": {
+    "mean_difference": -0.0703463354936875,
+    "ci95": [
+      -0.17369023541162498,
+      0.06850078273855306
+    ],
+    "people_better": 12,
+    "people": 16,
+    "sign_test_p": 0.03515625
+  },
+  "Equal blend vs Persistence (posthoc_13)": {
+    "mean_difference": -0.1552221852555385,
+    "ci95": [
+      -0.21484447131644427,
+      -0.09758986911810005
+    ],
+    "people_better": 12,
+    "people": 13,
+    "sign_test_p": 0.00341796875
+  },
+  "Ridge personalized vs Persistence (all_16)": {
+    "mean_difference": -0.001644398531062484,
+    "ci95": [
+      -0.1361633294293906,
+      0.1815344624586234
+    ],
+    "people_better": 11,
+    "people": 16,
+    "sign_test_p": 0.210113525390625
+  },
+  "Ridge personalized vs Persistence (posthoc_13)": {
+    "mean_difference": -0.12061470402323077,
+    "ci95": [
+      -0.19032482851853075,
+      -0.049820672946980775
+    ],
+    "people_better": 11,
+    "people": 13,
+    "sign_test_p": 0.0224609375
+  }
+}
