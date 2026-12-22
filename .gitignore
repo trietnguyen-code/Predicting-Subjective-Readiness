@@ -1,0 +1,12 @@
+# PMData is not redistributed here; see data/README.md
+data/*
+!data/README.md
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
