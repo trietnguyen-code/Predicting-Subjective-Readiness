@@ -1,0 +1,305 @@
+% Load hyperref before hyperxmp (needed on TeX Live 2023 and later)
+\AddToHook{package/hyperxmp/before}{\RequirePackage[bookmarksnumbered,unicode]{hyperref}}
+\documentclass[manuscript]{acmart}
+
+\graphicspath{{figures/}{report/figures/}{../report/figures/}}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\makeatletter\def\UrlBigBreaks{\do@url@hyp}\g@addto@macro\UrlOrds{\do\:}\makeatother % keep "https://" on one line
+
+% Rights information: replace with the block sent by ACM
+\setcopyright{acmlicensed}
+\copyrightyear{2027}
+\acmYear{2027}
+\acmDOI{}
+\acmISBN{}
+
+\acmConference[ICIIT 2027]{2027 12th International Conference on Intelligent Information Technology}{March 04--07, 2027}{Ho Chi Minh City, Viet Nam}
+\acmBooktitle{Proceedings of 2027 12th International Conference on Intelligent Information Technology (ICIIT 2027)}
+
+\begin{document}
+
+\title[Predicting Subjective Readiness in Sports Participants with Personalized Baselines]{Predicting Subjective Readiness in Sports Participants with Personalized Baselines and Explainable AI}
+
+\author{Minh-Triet Nguyen}
+\authornote{Corresponding author.}
+\orcid{0009-0006-0519-9479}
+\affiliation{%
+  \institution{FPT University}
+  \city{Ho Chi Minh City}
+  \country{Viet Nam}
+}
+\email{trietnguyen0407@gmail.com}
+
+\author{Phuc Thien Trinh}
+\orcid{0009-0005-6156-0313}
+\affiliation{%
+  \institution{FPT University}
+  \city{Ho Chi Minh City}
+  \country{Viet Nam}
+}
+\email{tthienphuc32@gmail.com}
+
+\author{Hung Trong Nguyen}
+\orcid{0009-0002-9448-3041}
+\affiliation{%
+  \institution{FPT University}
+  \city{Ho Chi Minh City}
+  \country{Viet Nam}
+}
+\email{tronghungnguyen1104@gmail.com}
+
+\author{Thu Le}
+\affiliation{%
+  \institution{FPT University}
+  \city{Ho Chi Minh City}
+  \country{Viet Nam}
+}
+\email{thulvm@fpt.edu.vn}
+
+\renewcommand{\shortauthors}{Nguyen et al.}
+
+\begin{abstract}
+Forecasting next-day subjective readiness could give sports practitioners lead time to adjust training loads. We study how much personalized baselines and multi-modal machine learning add to simple heuristics on PMData, a public dataset of 16 recreationally active adults over 152 days with Fitbit Versa 2 telemetry, PMSys wellness self-reports, and Session-RPE logs. All 22 predictors use past-only information. On a within-subject chronological 70/30 split (404 test transitions), Extra Trees has the lowest error of ten learning algorithms (MAE 0.984 vs.\ 1.082 for persistence), but the participant-clustered 95\% confidence interval of the paired difference includes zero ($[-0.231, +0.046]$) and a participant-specific AR(1) model reaches 0.976. TreeSHAP assigns 70.6\% of top-ten attribution mass to the personal readiness baseline and prior-day readiness, and progressive feature deletion supports the model's reliance on them. Under 16-fold Leave-One-Person-Out (LOPO) validation (1,324 transitions), personal baselines reduce the mean participant MAE of Extra Trees from 1.238 to 1.185 and help 11 of 16 participants (sign test $p = 0.210$), yet persistence (1.108) and an untrained equal blend of prior-day readiness and personal mean (1.038) remain more accurate on average. An exploratory, post-hoc subgroup of 13 participants (personalized Extra Trees 1.130, persistence 1.212) is reported only to generate hypotheses. Refit on readiness features alone, Extra Trees is similarly accurate (holdout 0.995, LOPO 1.149), so the added value of wearable and workload data is unproven.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10010405.10010444.10010449</concept_id>
+       <concept_desc>Applied computing~Health informatics</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10010147.10010257.10010293</concept_id>
+       <concept_desc>Computing methodologies~Machine learning approaches</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10010147.10010257.10010321</concept_id>
+       <concept_desc>Computing methodologies~Machine learning algorithms</concept_desc>
+       <concept_significance>300</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10003120.10003138.10003140</concept_id>
+       <concept_desc>Human-centered computing~Ubiquitous and mobile computing systems and tools</concept_desc>
+       <concept_significance>300</concept_significance>
+   </concept>
+ </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Applied computing~Health informatics}
+\ccsdesc[500]{Computing methodologies~Machine learning approaches}
+\ccsdesc[300]{Computing methodologies~Machine learning algorithms}
+\ccsdesc[300]{Human-centered computing~Ubiquitous and mobile computing systems and tools}
+
+\keywords{Sports analytics, Machine learning, Wearable sensors, Explainable AI, Subjective readiness, Leave-One-Person-Out}
+
+\maketitle
+
+\section{Introduction}
+Monitoring athletic well-being and managing physical training loads are central to modern sports science. A participant's daily subjective readiness reflects their perceived capacity to absorb exercise stress, and self-reported wellness is widely used to guide training adaptation and manage overuse injury risk~\cite{bourdon2017,drew2016}. Because readiness depends on interactions among prior exercise volume, autonomic recovery, sleep, and perceived muscle soreness~\cite{halson2014,saw2016}, forecasting it is an individualized problem. Load markers such as Session Rating of Perceived Exertion (Session-RPE)~\cite{foster2001} or the Acute:Chronic Workload Ratio (ACWR)~\cite{gabbett2016} do not by themselves account for individual differences in adaptation~\cite{windt2017} or in the use of subjective rating scales. Commercial wearables now capture continuous physiological telemetry such as resting heart rate and sleep~\cite{seshadri2019}, which can be combined with daily mobile wellness surveys~\cite{thambawita2020pmdata}. However, predictive studies are exposed to temporal leakage when records are split at random~\cite{kapoor2023}, to feature attributions that are not tested for faithfulness~\cite{guidotti2018,hooker2019}, and to shifts in personal rating scales that degrade transfer to unseen people.
+
+We address these issues with a leakage-aware evaluation framework on PMData~\cite{thambawita2020pmdata}. Tree ensembles, SHAP, and leave-one-person-out (LOPO) validation are established methods; our contribution lies in how we combine them and in what the combination reveals.
+
+Our work makes four contributions. First, we compute expanding readiness baselines, and deviations from them, only from a participant's own earlier reports, so that a model trained on other people can be adapted to a new person without retraining. Second, we use the same 1,324 day-to-day transitions and 22 predictors for two deployment questions, forecasting for known participants (chronological split) and transfer to unseen participants (LOPO), and we always compare against persistence and other simple heuristics rather than only against other learned models. Third, we compare five explainers (TreeSHAP, KernelSHAP, LIME, permutation importance, and tree impurity) by progressive feature deletion on the same Extra Trees model that we use for forecasting. Finally, we report results for every participant, including the cases in which persistence or an untrained blend of recent and average readiness is more accurate than the ensemble.
+
+\section{Related Work}
+Several studies have predicted readiness or recovery from athlete monitoring data, and we summarize the closest ones in Table~\ref{tab:related}. Wiik et al.~\cite{wiik2019} trained LSTM networks on PMSys reports from two professional soccer teams to detect next-day readiness peaks, and found team-wide training more effective than training on a single player. Kulakou et al.~\cite{kulakou2022} benchmarked thirteen deep time-series models on two elite women's soccer teams; univariate readiness history was at least as useful as multivariate wellness input. Rothschild et al.~\cite{rothschild2024} predicted perceived recovery and heart rate variability change in 43 endurance athletes with group and individual models, and reported that the most useful predictors differ between individuals. On PMData itself, Kim et al.~\cite{kim2024} included readiness among the tasks used to evaluate large language models, with a sampled 10\% test set. These studies do not report a persistence baseline, which matters because readiness is autocorrelated. Our work differs in combining wearable, wellness, and workload inputs with past-only personal baselines, and in comparing chronological and cross-person performance against persistence and other heuristics.
+
+Beyond readiness prediction itself, subjective wellness measures respond to training load with greater sensitivity and consistency than common objective measures~\cite{saw2016}, while resting heart rate and sleep are used as complementary recovery markers~\cite{buchheit2014,seshadri2019}. Machine learning in sport has mainly targeted injury risk and performance~\cite{claudino2019,carey2018,rossi2018} or movement execution, for example exercise technique in weight training~\cite{novatchkov2013}, basketball shooting form~\cite{tomas2023}, and badminton shot prediction~\cite{lin2026}. These tasks rely on externally observable outcomes, whereas readiness is a self-reported state whose scale differs from person to person.
+
+Limited interpretability is a further barrier to using non-linear models in practice~\cite{shmueli2010,molnar2020}. Post-hoc explainers such as KernelSHAP~\cite{lundberg2017}, TreeSHAP~\cite{lundberg2020trees}, and LIME~\cite{ribeiro2016} attribute predictions to features, but may disagree or misrepresent the model~\cite{guidotti2018}. Inspired by Remove and Retrain (ROAR)~\cite{hooker2019}, we use feature deletion without retraining to compare explainers on the model that is actually evaluated.
+
+\begin{table}[H]
+\centering\setstretch{1}
+\caption{Comparison with closely related studies on readiness and recovery prediction.}
+\label{tab:related}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Study & Cohort & Inputs & Personalization & Non-learned reference\\
+\midrule
+Wiik et al.~\cite{wiik2019} & 2 soccer teams (19 and 22 players) & Wellness self-reports & Player-only vs.\ team training & Not reported\\
+\addlinespace[2pt]
+Kulakou et al.~\cite{kulakou2022} & 2 elite women's soccer teams & Wellness self-reports & Player-only vs.\ team training & Not reported\\
+\addlinespace[2pt]
+Rothschild et al.~\cite{rothschild2024} & 43 endurance athletes & Training, diet, sleep, HRV, wellness & Separate individual models & Mean (intercept only)\\
+\addlinespace[2pt]
+Kim et al.~\cite{kim2024} & PMData & Wearable and self-report text prompts & Optional user context in prompt & Not reported for readiness\\
+\addlinespace[2pt]
+This work & PMData (16 participants) & Wearable, wellness, workload & Past-only expanding baselines & Persistence, personal mean, blend, AR(1)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Methodology and Experimental Setup}
+We depict our workflow in Fig.~\ref{fig:pipeline}: multi-modal data ingestion (Stage~1), preprocessing that uses past information only (Stage~2), feature engineering (Stage~3), and three evaluation tracks (Stage~4). Throughout, we use ``causal'' to mean that predictors use no future information; we do not imply causal inference.
+
+\begin{figure}[H]
+\centering\setstretch{1}
+\includegraphics[width=0.76\linewidth]{fig_pipeline.pdf}
+\caption{End-to-end analytical pipeline spanning multi-modal data ingestion (Stage~1), causal preprocessing (Stage~2), feature engineering (Stage~3), and three-track evaluation (Stage~4).}
+\Description{Diagram of the four-stage analytical pipeline: Stage 1 ingests Fitbit, PMSys surveys, and sRPE logs. Stage 2 executes causal calendar alignment and consecutive pair filtering. Stage 3 extracts 22 causal predictors. Stage 4 executes chronological benchmarking, explainability sensitivity testing, and leave-one-person-out validation.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Cohort Ingestion and Causal Feature Engineering}
+We evaluate the open PMData collection~\cite{thambawita2020pmdata}, tracking 16 adults with informed consent (13 male, 3 female; aged 23--60 years, mean $34.9 \pm 11.7$) over 152 days (2019-11-01 to 2020-03-31, 2,178 participant-days with Fitbit data). Streams combine Fitbit Versa 2 telemetry (steps on 2,107 days, 3.3\% missingness; days under 500 steps count as non-wear), daily PMSys wellness surveys (readiness on a 0--10 scale; fatigue, mood, soreness, stress, and sleep quality on 1--5 scales; 1,668 surveys, 23.4\% missingness; 61 survey days without Fitbit data are excluded), and Session-RPE logs ($\text{duration} \times \text{RPE}$ using PMSys perceived exertion; unlogged days count as zero load). Requiring consecutive surveys and at least seven prior recorded days yields 1,324 transition pairs ($t \to t+1$) from all participants, with train-only median imputation.
+
+We engineer 22 causal predictors ($X_{\leq t}$) across four groups: wearable telemetry (9 features: steps, active minutes, sedentary duration, resting heart rate (RHR), sleep duration, sleep efficiency, 7-day rolling sleep, RHR deviation $\text{RHR}_t - \mu_{\text{RHR},i,t}$, step deviation); subjective wellness (8 features: fatigue, mood, prior-day readiness $y_t$, sleep quality, soreness, stress, expanding baseline $\mu_{i,t}^{\text{ready}}$, deviation $\Delta y_{i,t}$); training workload (4 features: daily load $\text{sRPE}$, acute 7-day load, chronic 28-day load, ACWR); and calendar day-of-week. All rolling windows are calculated on the continuous calendar grid before transitions are paired. Participant readiness means range from 2.78 to 7.36 across individuals (unweighted mean $\mu = 5.03 \pm 1.21$; mean weighted by transitions 4.91; raw survey mean 4.94), and reported values span the full 0--10 scale. Participant p05 reported 0 on 56 of 128 survey days, which partly explains this extreme mean.
+
+\subsection{Problem Formulation and Evaluation Framework}
+We formulate next-day readiness forecasting as follows: let $y_{i,t} \in [0, 10]$ denote participant $i$'s reported readiness on day $t$. We aim to forecast next-day readiness $\widehat{y}_{i,t+1} = f(X_{i,\leq t})$ using past-only feature history available up to evening $t$. Because readiness is autocorrelated, we use a within-subject persistence baseline $\widehat{y}_{i,t+1}^{\text{persist}} = y_{i,t}$, which assumes that tomorrow's readiness equals today's. We also evaluate three simple reference models: the personal mean of all reports up to and including day $t$ ($\widehat{y}_{i,t+1} = \bar{y}_{i,\leq t}$), an equal blend ($\widehat{y}_{i,t+1} = 0.5 y_{i,t} + 0.5 \bar{y}_{i,\leq t}$), and a participant-specific first-order autoregressive model $\text{AR}(1)$ ($\widehat{y}_{i,t+1} = c_i + \phi_i y_{i,t}$). A learned model should outperform these heuristics.
+
+In Track~1, we benchmark ten learning algorithms across six families against persistence under a within-subject chronological 70/30 split (the first 70\% of each participant's transitions for training, 920 in total; the remaining 30\% for holdout testing, 404 in total): regularized linear models (Ridge, Elastic Net), $k$-NN, CART, randomized tree ensembles (Random Forest~\cite{breiman2001}, Extra Trees~\cite{geurts2006}), gradient boosted trees (HistGB, LightGBM~\cite{ke2017}, XGBoost~\cite{chen2016}), and an MLP. Hyperparameters were fixed a priori, without tuning on the test set: Ridge ($\alpha=1$); Elastic Net ($\alpha=0.01$, $\ell_1$ ratio 0.5); $k$-NN ($k=15$); decision tree (depth 12, at least 10 samples per leaf); Random Forest and Extra Trees (300 trees, at least 5 samples per leaf); HistGB (300 iterations, learning rate 0.05); LightGBM and XGBoost (500 trees, learning rate 0.03, row and column sampling 0.8, with 31 leaves and depth 6, respectively); and the MLP (64 and 32 units, early stopping). Inputs are standardized for the linear models, $k$-NN, and MLP; other settings are library defaults. Track~1 averages five seeds; Tracks~2 and~3 use one. The best model is selected on the holdout itself, so its error is optimistic.
+
+In Track~2, we evaluate attribution reliability across five explainers: TreeSHAP~\cite{lundberg2020trees}, KernelSHAP~\cite{lundberg2017} (50 background centroids, 300 samples), LIME~\cite{ribeiro2016} (our implementation, 1,000 perturbations), Permutation Importance~\cite{breiman2001} (3 repeats), and Tree Mean Decrease in Impurity (MDI). TreeSHAP explains 200 holdout transitions; the slower KernelSHAP and LIME explain 50. Extra Trees, the best model in Track~1, is used in both Track~2 and Track~3. Without retraining the model~\cite{hooker2019}, we replace the top $k \in \{1, \dots, 20\}$ features with training-set medians; random deletion is averaged over 100 feature orders. We measure faithfulness via Deletion Area ($\mathrm{AUC}_{\text{deletion}} = \frac{1}{K}\sum_{k=1}^K \mathrm{MAE}(k)$), top-5 degradation, runtime, and rank stability (Spearman's $r_s$ between rankings from disjoint random halves of the participants, 20 splits).
+
+In Track~3, to address individual rating scale differences, we compute expanding readiness baselines for $t \geq 2$ as $\mu_{i,t}^{\text{ready}} = \frac{1}{t-1} \sum_{j=1}^{t-1} y_{i,j}$ (training-set median for $t=1$) and deviations $\Delta y_{i,t} = y_{i,t} - \mu_{i,t}^{\text{ready}}$. Under 16-fold Leave-One-Person-Out (LOPO) cross-validation with Extra Trees, we train a generic and a personalized model on 15 participants. The generic model omits the readiness baseline and the three deviation features; the personalized model includes them, computed from the held-out subject's days $1 \dots t-1$. We report unweighted mean participant MAE ($\frac{1}{16}\sum_i \text{MAE}_i$) and pooled prediction MAE ($\frac{1}{N}\sum_i \sum_t |y_{i,t+1} - \widehat{y}_{i,t+1}|$). The pipelines were implemented in Python 3.12 using scikit-learn 1.10, LightGBM 4.7, XGBoost 3.5, and shap 0.54, and run on Windows (XGBoost varies slightly by platform). Our code and results are available at \url{https://github.com/trietnguyen-code/Predicting-Subjective-Readiness}.
+
+The primary LOPO analysis covers all 16 participants. After inspecting these results, we additionally defined a subgroup of 13 participants by excluding those with very low variability ($\sigma_i < 0.5$: p03) or an extreme mean ($|\mu_i - 4.91| > 2.0$: p05, p13). Both statistics are computed from each participant's full record, including the days being predicted. The subgroup analysis is therefore exploratory and cannot support a claim of superiority over persistence.
+
+We designed the study, the features, and the evaluation protocol. We used Claude (Anthropic) to help write and refactor the experiment code, to check it against the method described here, which led to corrections in imputation, baseline windows, and the stability measure, and to write scripts for the statistics, the ablation, result tables, and Figs.~\ref{fig:shap} and~\ref{fig:athlete_profiles}. We ran the tabulated experiments, reviewed the code and results, and take full responsibility for the content.
+
+\section{Results}
+
+\subsection{Readiness and Training Load Dynamics}
+Across 1,648 days followed by a survey, next-day readiness averages 5.24 after hard training ($\text{sRPE} \geq 400$, $n=201$), 4.92 after rest ($\text{sRPE} = 0$, $n=1066$), and 4.83 after lighter training ($n=381$). This gap partly reflects who trains hard. Five participants have no hard day, and among the other 11 the difference between hard days and rest is positive for seven but averages $-0.17$, mainly because of p01 ($-2.96$, eight hard days). We therefore draw no conclusion about load effects.
+
+\subsection{Multi-Model Predictive Accuracy}
+We summarize test performance on the chronological holdout in Table~\ref{tab:models_results}.
+
+\begin{table}[H]
+\centering\setstretch{1}
+\caption{Accuracy of ten learning algorithms and within-subject persistence on the 30\% chronological holdout (404 transitions, 16 participants). Learned models: mean over five seeds. Bold: best error and $R^2$; n/a: not applicable.}
+\label{tab:models_results}
+\begingroup\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr}
+\toprule
+Model & MAE $\downarrow$ & RMSE $\downarrow$ & $R^2$ $\uparrow$ & \shortstack{MAE seed\\SD $\downarrow$} & \shortstack{Fit\\(s) $\downarrow$}\\
+\midrule
+Persistence & 1.082 & 1.578 & 0.092 & n/a & n/a\\
+Ridge & 1.076 & 1.374 & 0.311 & 0.0000 & 0.008\\
+Elastic Net & 1.062 & 1.360 & 0.326 & 0.0000 & 0.011\\
+$k$-NN & 1.072 & 1.410 & 0.275 & 0.0000 & 0.007\\
+Decision Tree & 1.233 & 1.551 & 0.123 & 0.0055 & 0.013\\
+Random Forest & 1.012 & 1.322 & 0.363 & 0.0020 & 1.062\\
+Extra Trees & \textbf{0.984} & \textbf{1.286} & \textbf{0.397} & 0.0036 & 0.606\\
+HistGB & 1.136 & 1.464 & 0.219 & 0.0000 & 3.899\\
+LightGBM & 1.117 & 1.432 & 0.253 & 0.0087 & 2.263\\
+XGBoost & 1.046 & 1.367 & 0.319 & 0.0130 & 2.619\\
+Small MLP & 1.243 & 1.876 & $-$0.285 & 0.0312 & 0.717\\
+\bottomrule
+\end{tabular*}\endgroup
+\end{table}
+
+We find that Extra Trees has the lowest MAE (0.984), the lowest RMSE (1.286), and the highest $R^2$ (0.397) of the ten algorithms, 9.0\% below the MAE of persistence (1.082). Random Forest (1.012), XGBoost (1.046), Elastic Net (1.062), $k$-NN (1.072), and Ridge (1.076) also improve on persistence, whereas LightGBM (1.117), HistGB (1.136), the single decision tree (1.233), and the small MLP (1.243) do not. The evidence for the advantage of Extra Trees over persistence is mixed. The mean paired error difference is $-0.101$ (first seed); a paired $t$-test gives $t = -2.109$, $p = 0.036$, but it treats days from the same person as independent. A Wilcoxon signed-rank test ($W = 38319$, $p = 0.271$) and a participant-clustered bootstrap with 5,000 resamples (95\% CI $[-0.231, +0.046]$; Extra Trees better in 91.4\% of resamples) do not establish a difference. On the same transitions, the personal mean reaches an MAE of 1.181, the equal blend 1.037, and the participant-specific AR(1) model 0.976. The AR(1) model is thus on par with the best ensemble (95\% CI of the difference $[-0.093, +0.083]$), which suggests that most of the predictable variation lies in each person's own readiness history.
+
+\subsection{Explainability Sensitivity Evaluation}
+To test the attributions, we neutralize the features that each explainer ranks highest (Table~\ref{tab:explainers}).
+
+\begin{table}[H]
+\centering\setstretch{1}
+\caption{Faithfulness of five explainers under feature neutralization without retraining. The full-model error is that of the one model explained (first seed). Rank stability: mean $\pm$ SD of $r_s$ over 20 random splits. Bold: best value except stability; n/a: not applicable.}
+\label{tab:explainers}
+\begingroup\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr}
+\toprule
+Method & \shortstack{MAE after\\top-5 $\uparrow$} & \shortstack{Deletion\\Area $\uparrow$} & \shortstack{Rank\\stability $\uparrow$} & \shortstack{Time\\(s) $\downarrow$}\\
+\midrule
+Full model (no deletion) & 0.981 & n/a & n/a & n/a\\
+Tree MDI & \textbf{1.309} & \textbf{1.302} & 0.44 $\pm$ 0.13 & \textbf{0.042}\\
+KernelSHAP & 1.293 & 1.296 & 0.37 $\pm$ 0.14 & 9.387\\
+LIME & 1.289 & 1.296 & 0.39 $\pm$ 0.16 & 3.286\\
+Permutation & 1.278 & 1.275 & 0.35 $\pm$ 0.10 & 4.815\\
+TreeSHAP & 1.293 & 1.297 & 0.44 $\pm$ 0.13 & 1.141\\
+Random deletion & 1.054 & 1.139 & n/a & n/a\\
+\bottomrule
+\end{tabular*}\endgroup
+\end{table}
+
+Neutralizing the top five features raises the MAE of Extra Trees from 0.981 to 1.278--1.309 across the five explainers (30--33\%), compared with 1.054 for random deletion (7\%), which supports the attributed feature reliance. The explainers are nearly equivalent here: their Deletion Area ranges only from 1.275 to 1.302, with Tree MDI highest, against 1.139 for random deletion, and all five rank the readiness baseline and prior-day readiness as the top two features. Rank stability is low to moderate: the mean $r_s$ over 20 random splits lies between 0.35 (Permutation) and 0.44 (Tree MDI), and single splits range from 0.13 to 0.74. For every explainer, the same two features lead in at least 35 of the 40 halves, so mainly the lower ranks are unstable, and we do not interpret them. We show the top ten TreeSHAP attributions in Fig.~\ref{fig:shap}.
+
+\begin{figure}[H]
+\centering\setstretch{1}
+\includegraphics{fig_shap.pdf}
+\caption{Global TreeSHAP importance of the ten highest-ranked predictors, by feature group.}
+\Description{Horizontal bar chart of global TreeSHAP feature importance for the top ten predictors. Expanding readiness baseline and prior-day readiness anchor predictions, followed by daily training load, perceived mood, resting heart rate, muscle soreness, sedentary duration, 28-day load, step count, and perceived stress.}
+\label{fig:shap}
+\end{figure}
+
+Of the top-ten TreeSHAP mass (total 1.173), the expanding baseline contributes 37.0\% (0.434) and prior-day readiness 33.6\% (0.394), together 70.6\%. The other wellness items (mood 0.049, soreness 0.042, stress 0.029) add 10.3\%, training workload 9.6\% (daily load 0.081, 28-day load 0.031), and wearable biometrics 9.5\% (resting heart rate 0.049, sedentary duration 0.032, steps 0.031). The model thus anchors on a person's own rating level, with small adjustments.
+
+Attributions do not show whether the other signals improve accuracy, so we refit Extra Trees on subsets of the features. With only the three readiness features (prior-day value, baseline, and deviation), the MAE is 0.995 on the holdout and 1.149 under LOPO, compared with 0.984 and 1.185 for all 22 features. Removing the wearable features gives 0.970 and 1.172, and removing the workload features gives 1.016 and 1.165. The participant-clustered 95\% CI of every difference from the full model includes zero. In this cohort, we find no measurable gain from wearable or workload data.
+
+\subsection{Personalization and LOPO Validation}
+We report LOPO errors for every participant in Table~\ref{tab:lopo_full} and plot them in Fig.~\ref{fig:athlete_profiles}.
+
+\begin{table}[H]
+\centering\setstretch{1}
+\caption{LOPO errors for all 16 participants (1,324 transitions): persistence, generic, and personalized Extra Trees. Bold marks a personalized model that beats persistence (10 of 16) and a reduction relative to the generic model (11 of 16). Adh.: share of the 152 days with both a survey and a Fitbit record. The post-hoc row excludes p03, p05, and p13 and is exploratory.}
+\label{tab:lopo_full}
+\begingroup\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr}
+\toprule
+ID & $N$ & $\mu$ & $\sigma$ & Adh. & \shortstack{MAE\\Persist} & \shortstack{MAE\\Generic} & \shortstack{MAE\\Person} & \shortstack{MAE\\Reduc.}\\
+\midrule
+p01 & 120 & 6.22 & 1.41 & 91\% & 1.367 & 1.268 & \textbf{1.098} & \textbf{+0.170}\\
+p02 & 55 & 4.77 & 1.28 & 64\% & 0.873 & 0.916 & 1.036 & $-$0.120\\
+p03 & 30 & 5.00 & 0.18 & 43\% & 0.000 & 0.137 & 0.147 & $-$0.010\\
+p04 & 124 & 5.19 & 1.04 & 91\% & 1.089 & 1.016 & \textbf{0.897} & \textbf{+0.119}\\
+p05 & 106 & 2.78 & 2.49 & 84\% & 0.255 & 1.578 & 1.972 & $-$0.394\\
+p06 & 137 & 4.79 & 1.73 & 97\% & 1.766 & 1.472 & \textbf{1.439} & \textbf{+0.033}\\
+p07 & 115 & 3.64 & 1.23 & 87\% & 1.165 & 1.288 & \textbf{1.142} & \textbf{+0.146}\\
+p08 & 71 & 4.82 & 1.81 & 66\% & 1.310 & 1.261 & 1.425 & $-$0.164\\
+p09 & 79 & 4.71 & 0.99 & 66\% & 0.823 & 0.827 & \textbf{0.771} & \textbf{+0.056}\\
+p10 & 82 & 3.40 & 1.40 & 62\% & 1.354 & 1.349 & \textbf{1.140} & \textbf{+0.208}\\
+p11 & 95 & 5.33 & 1.49 & 70\% & 1.137 & 1.021 & \textbf{1.047} & $-$0.026\\
+p12 & 51 & 5.32 & 1.75 & 49\% & 1.725 & 1.516 & \textbf{1.479} & \textbf{+0.037}\\
+p13 & 23 & 7.36 & 2.43 & 32\% & 1.717 & 2.180 & 2.148 & \textbf{+0.032}\\
+p14 & 103 & 6.53 & 0.89 & 79\% & 0.563 & 1.224 & 0.848 & \textbf{+0.377}\\
+p15 & 71 & 6.47 & 1.94 & 61\% & 1.958 & 2.081 & \textbf{1.867} & \textbf{+0.214}\\
+p16 & 62 & 4.13 & 0.60 & 54\% & 0.629 & 0.676 & \textbf{0.508} & \textbf{+0.168}\\
+\midrule
+Mean ($N=16$) & 83 & 5.03 & 1.42 & 69\% & 1.108 & 1.238 & 1.185 & \textbf{+0.053}\\
+Post-hoc ($N=13$) & 90 & 5.03 & 1.35 & 72\% & 1.212 & 1.224 & \textbf{1.130} & \textbf{+0.094}\\
+Pooled & 1,324 & 4.91 & -- & -- & 1.126 & 1.250 & 1.188 & \textbf{+0.062}\\
+\bottomrule
+\end{tabular*}\endgroup
+\end{table}
+
+In our primary analysis, which covers all 16 participants, personal baselines reduce the mean participant MAE of Extra Trees from 1.238 to 1.185 and improve 11 of 16 participants, but this gain is not statistically established (sign test $p = 0.210$; participant-bootstrap 95\% CI of the mean change $[-0.13, +0.04]$). Persistence is more accurate on average (1.108), although personalized Extra Trees beats it in 10 of 16 participants, compared with 7 of 16 for the generic model. Two factors contribute. First, persistence is exact for p03, whose readiness hardly varies ($\sigma = 0.18$); without p03, the means are 1.182 for persistence and 1.254 for personalized Extra Trees, so the ranking does not change. Second, tree ensembles shrink predictions toward the training mean. For p05 ($\mu = 2.78$) and p13 ($\mu = 7.36$), personalization reduces the mean bias from $+1.15$ to $+0.15$ and from $-1.12$ to $-0.71$, but the absolute error rises for p05 and hardly changes for p13, and persistence remains more accurate for both. A linear Ridge model with the same personalized features reaches a mean MAE of 1.107, on par with persistence. The equal blend, which requires no training, reaches 1.038 on the same transitions (personal mean alone: 1.147) and is better than persistence in 12 of 16 participants (sign test $p = 0.035$), although the 95\% CI of the mean difference includes zero ($[-0.17, +0.07]$). Its mean MAE is 0.147 lower than that of personalized Extra Trees (95\% CI $[0.04, 0.27]$), but it is better in only 9 of 16 participants.
+
+We repeat the comparison in the exploratory, post-hoc subgroup of 13 participants. Personalized Extra Trees averages 1.130 against 1.212 for persistence and is better in 10 of 13 participants. This difference is not statistically supported (sign test $p = 0.092$; bootstrap 95\% CI $[-0.17, +0.02]$) and depends on the thresholds: relaxing the limit on $|\mu_i - 4.91|$ from 2.0 to 2.2 readmits p05 and reverses the ranking (1.191 vs.\ 1.144). The equal blend is better in this subgroup (1.057).
+
+\begin{figure}[H]
+\centering\setstretch{1}
+\includegraphics{fig_lopo.pdf}
+\caption{LOPO error for all 16 participants, ordered by personalized MAE. (a) Personalized Extra Trees against persistence. (b) Generic minus personalized MAE. Asterisks mark the three participants excluded from the post-hoc subgroup.}
+\Description{Two horizontal bar charts with one row per participant. Panel (a) shows the mean absolute error of personalized Extra Trees, from 0.15 for p03 to 2.15 for p13, with a vertical mark for persistence; the bar ends before the mark for 10 of 16 participants. Panel (b) shows the change in error from personal baselines: 11 participants improve, most of all p14, and five get worse, most of all p05.}
+\label{fig:athlete_profiles}
+\end{figure}
+
+In Fig.~\ref{fig:athlete_profiles}, we see that personalized errors range from 0.15 to 2.15 and that persistence is more accurate for 6 of 16 participants, by a wide margin for p05 (0.255 against 1.972). The largest gain from personalization is for p14 ($+0.377$) and the largest loss is for p05 ($-0.394$), which shows that a personal baseline is not beneficial for everyone.
+
+\section{Discussion}
+We draw three observations for applied sports analytics. First, readiness forecasting depends mainly on individual calibration: prior-day readiness and the personal baseline dominate the attributions, and in each evaluation setting a simple model built only on these signals matches or exceeds the ensembles (AR(1) on the chronological holdout, the equal blend under LOPO). Wearable and workload features add no measurable accuracy, although 16 participants are too few to rule out small gains. Second, tree ensembles transfer poorly to people with unusual rating levels because they average training labels and cannot extrapolate beyond them. Personal baselines reduce this problem for moderate offsets, and a linear model reduces it further, but neither clearly improves on persistence across the full cohort. Third, a cautious deployment would start with a simple heuristic such as persistence or the equal blend and move to a learned model only for participants in whom it proves better during a run-in period. The length of such a period (for example, 14--21 days) and the screening thresholds have not been tested here and need prospective evaluation.
+
+Our results come from 16 volunteers in one dataset (13 men, 3 women, aged 23--60), recorded with one wearable model over one winter that ended during early COVID-19 restrictions. With 16 independent units, the participant-level tests have low power, and a single person can change the cohort average, as p03 and p05 show. The sample is too small to examine differences by sex, age, sport, or training level, and it does not include elite athletes. LOPO estimates transfer to new people from the same cohort, not to other populations, devices, or survey instruments. The errors should not be taken as expected performance elsewhere; external validation on larger, more diverse cohorts is needed.
+
+We defined the 13-participant subgroup after the results were known, with thresholds based on complete records, so its result may reflect the removal of the participants for whom the model performs worst. It suggests that personalized ensembles may help people with moderate, variable ratings; testing it requires preset thresholds and new participants.
+
+Other limitations remain. The best model was selected on the holdout. Median replacement in Track~2 can create unrealistic feature combinations, which retraining protocols such as ROAR~\cite{hooker2019} would avoid. Fitbit data contain motion artifacts and gaps (resting heart rate is missing for p12 and p13), and surveys are missing on 23.4\% of the recorded days, possibly not at random. Next, we plan to evaluate sequence models on several cohorts and in prospective trials.
+
+\section{Conclusion}
+We evaluated next-day readiness forecasting on PMData with past-only features, two validation settings, and simple heuristics as references. On the chronological holdout, Extra Trees had the lowest error of ten algorithms (MAE 0.984 vs.\ 1.082 for persistence), but the difference was not robust to clustering by participant, and an individual AR(1) model was equally accurate (0.976). Attribution and deletion analyses agreed that the model relies mainly on prior-day readiness and the personal baseline, and refitting it without wearable or workload features did not measurably change its accuracy. For unseen participants, personal baselines lowered the error of Extra Trees in 11 of 16 cases (mean 1.238 to 1.185) without surpassing persistence (1.108) or an equal blend of recent and average readiness (1.038). The lower error than persistence in a 13-participant subgroup is a post-hoc observation that requires confirmation. Within the limits of one small cohort, the findings support individual calibration as the first step in readiness forecasting and suggest that multi-modal models should be adopted only where they outperform simple personal heuristics.
+
+\begin{acks}
+This research was supported by FPT University, Ho Chi Minh City, Viet Nam. The authors thank the Simula Research Laboratory and the PMData contributors for making the dataset openly available under the CC BY 4.0 license.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
