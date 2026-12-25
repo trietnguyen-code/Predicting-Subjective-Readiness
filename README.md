@@ -3,7 +3,8 @@
 Code and results for paper HC0167, accepted at the 12th International Conference on Intelligent Information
 Technology (ICIIT 2027).
 
-Minh-Triet Nguyen, Phuc Thien Trinh, Hung Trong Nguyen, Thu Le. FPT University, Ho Chi Minh City, Viet Nam.
+Minh-Triet Nguyen, Phuc Thien Trinh, Hung Trong Nguyen (FPT University HCM City, Viet Nam) and Thu Le (PKTmode LAB, FPT
+University HCM City, Viet Nam).
 
 The task is to forecast a person's self-reported readiness to train (0 to 10) for the next day from Fitbit data,
 wellness surveys and training logs. The data are [PMData](https://datasets.simula.no/pmdata/): 16 adults, 152 days,
@@ -16,8 +17,9 @@ Mean absolute error (MAE) in readiness points; lower is better.
 | Method | Known participants, chronological 70/30 split (404 test transitions) | Unseen participants, leave-one-person-out (mean of 16) |
 |---|---:|---:|
 | Persistence (tomorrow = today) | 1.082 | 1.108 |
-| Equal blend of today and personal mean | 1.037 | **1.038** |
-| Participant-specific AR(1) | **0.976** | n/a |
+| Equal blend of today and personal mean | 1.037 | 1.038 |
+| Participant-specific AR(1) | 0.976 | n/a |
+| Exponential smoothing | **0.932** | **0.984** |
 | Extra Trees, generic | n/a | 1.238 |
 | Extra Trees, with personal baselines | 0.984 | 1.185 |
 | Extra Trees, three readiness features only | 0.995 | 1.149 |
@@ -27,6 +29,9 @@ generic Extra Trees model, which omits the personal baselines, is evaluated only
 
 - Extra Trees is the most accurate of ten learning algorithms, but its advantage over persistence is not established
   (participant-clustered 95% CI of the difference: -0.231 to +0.046), and AR(1) is on par with it.
+- Exponential smoothing of a person's own reports has the lowest error in both settings. Its advantage over Extra Trees
+  is not established on the chronological split (95% CI of the difference: -0.149 to +0.047). The comparisons with the
+  simple references are exploratory.
 - Personal baselines help 11 of 16 unseen participants (sign test p = 0.210). An untrained equal blend is more accurate
   on average than every learned model.
 - The readiness baseline and prior-day readiness carry 70.6% of the top-ten TreeSHAP attribution. We find no measurable
@@ -38,7 +43,7 @@ generic Extra Trees model, which omits the personal baselines, is evaluated only
 |---|---|
 | Figure 1, pipeline | `paper/figures/fig_pipeline.pdf` |
 | Section 4.1, training load | `results/descriptive/training_day_type.csv`, `results/robustness/training_load_per_person.csv` |
-| Table 2, ten models on the holdout | `results/holdout_models.csv` |
+| Table 2, five simple references and ten models on the holdout | `results/holdout_models.csv` |
 | Section 4.2, statistical tests | `results/holdout_statistics.json` |
 | Table 3, five explainers | `results/explain_methods.csv`; the rank stability column is in `results/robustness/stability_summary.csv` |
 | Figure 2, TreeSHAP importance | `paper/figures/fig_shap.pdf`, from `results/explain_importance.csv` |
@@ -46,6 +51,7 @@ generic Extra Trees model, which omits the personal baselines, is evaluated only
 | Table 4, leave-one-person-out | `results/lopo_per_person.csv`, `results/lopo_summary.csv` |
 | Figure 3, error per participant | `paper/figures/fig_lopo.pdf`, from `results/lopo_per_person.csv` |
 | Section 4.4, statistical tests | `results/lopo_statistics.json` |
+| Section 4.4, limits of the post-hoc subgroup | `results/lopo_threshold_sweep.csv` |
 
 Day-level forecasts of every method are in `results/holdout_predictions.csv` and
 `results/lopo_predictions.csv`.
@@ -72,14 +78,15 @@ python -m pytest
 |---|---|---|
 | `ingest` | Builds the daily and hourly tables from the raw files | (`data/processed/`) |
 | `describe` | Descriptive statistics in SQL | `descriptive/` |
-| `holdout` | Ten models and four simple references, chronological 70/30 split | `holdout_*` |
+| `holdout` | Ten models and five simple references, chronological 70/30 split | `holdout_*` |
 | `explain` | Five explainers, progressive feature deletion | `explain_*` |
-| `lopo` | Leave-one-person-out validation | `lopo_*` |
+| `lopo` | Leave-one-person-out validation, limits of the post-hoc subgroup | `lopo_*` |
 | `robustness` | Feature subsets, 20 stability splits, training load within participants | `robustness/` |
 | `figures` | Draws Figures 2 and 3 from the result files | (`paper/figures/`) |
 
 All settings, including hyperparameters and seeds, are in `config.yaml`. The committed results were produced on Windows
-with the versions in `results/environment.json`. XGBoost, the sampling-based explainers and all run times vary slightly
+with the versions in `results/environment.json`, except exponential smoothing and the subgroup limits, which were computed
+on Linux and do not depend on the platform. XGBoost, the sampling-based explainers and all run times vary slightly
 between platforms.
 
 ## Repository layout
