@@ -47,6 +47,7 @@ def step_describe(cfg):
 def prepare(cfg):
     daily = pd.read_parquet(cfg["paths"]["daily"])
     table = features.build_features(daily, cfg["min_recorded_days"])
+    table = features.add_smoothing(table, daily, cfg["smoothing_weights"])
     return daily, table, features.make_holdout(table, cfg["train_fraction"])
 
 
@@ -78,6 +79,7 @@ def step_lopo(cfg):
     summary.to_csv(folder / "lopo_summary.csv", index_label="method")
     forecasts.to_csv(folder / "lopo_predictions.csv", index=False)
     write_json(folder / "lopo_statistics.json", tests)
+    lopo.threshold_sweep(per_person, forecasts).to_csv(folder / "lopo_threshold_sweep.csv", index=False)
     print(summary.round(3).to_string())
 
 
