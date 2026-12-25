@@ -21,6 +21,9 @@ models:
   XGBoost:       {n_estimators: 500, learning_rate: 0.03, max_depth: 6, subsample: 0.8, colsample_bytree: 0.8, tree_method: hist}
   Small MLP:     {hidden_layer_sizes: [64, 32], max_iter: 300, early_stopping: true}
 
+# Candidate weights of exponential smoothing; the training transitions decide.
+smoothing_weights: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
+
 explain:
   model: Extra Trees
   deletion_steps: 20              # features are replaced one after another, k = 1 ... 20
