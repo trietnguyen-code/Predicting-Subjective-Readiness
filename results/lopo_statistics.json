@@ -98,5 +98,65 @@
     "people_better": 11,
     "people": 13,
     "sign_test_p": 0.0224609375
+  },
+  "Exp. smoothing vs Persistence (all_16)": {
+    "mean_difference": -0.12392640022468748,
+    "ci95": [
+      -0.20296117900818125,
+      -0.04613597329152345
+    ],
+    "people_better": 12,
+    "people": 16,
+    "sign_test_p": 0.076812744140625
+  },
+  "Exp. smoothing vs Persistence (posthoc_13)": {
+    "mean_difference": -0.17458022619023075,
+    "ci95": [
+      -0.24853339359680002,
+      -0.10265193289604617
+    ],
+    "people_better": 12,
+    "people": 13,
+    "sign_test_p": 0.00341796875
+  },
+  "Personalized vs Exp. smoothing (all_16)": {
+    "mean_difference": 0.20097248703374998,
+    "ci95": [
+      0.06206202222560781,
+      0.40716057420075297
+    ],
+    "people_better": 4,
+    "people": 16,
+    "sign_test_p": 0.076812744140625
+  },
+  "Personalized vs Exp. smoothing (posthoc_13)": {
+    "mean_difference": 0.09286051322846155,
+    "ci95": [
+      0.03085300904418077,
+      0.15904055969943842
+    ],
+    "people_better": 4,
+    "people": 13,
+    "sign_test_p": 0.266845703125
+  },
+  "Exp. smoothing vs Equal blend (all_16)": {
+    "mean_difference": -0.053580064731,
+    "ci95": [
+      -0.1456184582089328,
+      0.005571333415187483
+    ],
+    "people_better": 10,
+    "people": 16,
+    "sign_test_p": 0.454498291015625
+  },
+  "Exp. smoothing vs Equal blend (posthoc_13)": {
+    "mean_difference": -0.019358040934692306,
+    "ci95": [
+      -0.044966280779373084,
+      0.003579764106488458
+    ],
+    "people_better": 9,
+    "people": 13,
+    "sign_test_p": 0.266845703125
   }
 }

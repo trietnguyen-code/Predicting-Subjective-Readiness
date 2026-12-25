@@ -1,5 +1,6 @@
 {
   "best_model": "Extra Trees",
+  "smoothing_weight": 0.3,
   "n_train": 920,
   "n_test": 404,
   "within_1_point": {
@@ -54,6 +55,68 @@
       "t_p": 0.7839336601828553,
       "wilcoxon_W": 38914.0,
       "wilcoxon_p": 0.39655913438855783
+    },
+    "Extra Trees vs Exp. smoothing": {
+      "mean_difference": 0.0490565105527546,
+      "cluster_ci95": [
+        -0.046608272404331255,
+        0.14882682585670717
+      ],
+      "share_of_resamples_better": 0.1684,
+      "t": 1.6192267463000443,
+      "t_p": 0.10618075105944942,
+      "wilcoxon_W": 37246.0,
+      "wilcoxon_p": 0.11922634116229197
+    }
+  },
+  "smoothing_vs_references": {
+    "Exp. smoothing vs Persistence": {
+      "mean_difference": -0.14964907929909801,
+      "cluster_ci95": [
+        -0.24746079814262514,
+        -0.06281970297465166
+      ],
+      "share_of_resamples_better": 1.0,
+      "t": -3.6874178504970136,
+      "t_p": 0.0002575740619922799,
+      "wilcoxon_W": 34756.0,
+      "wilcoxon_p": 0.00883718041941776
+    },
+    "Exp. smoothing vs Personal mean": {
+      "mean_difference": -0.24927920791869035,
+      "cluster_ci95": [
+        -0.6313706311637578,
+        -0.025392842520162693
+      ],
+      "share_of_resamples_better": 0.9966,
+      "t": -5.663588107483057,
+      "t_p": 2.8228803605287042e-08,
+      "wilcoxon_W": 30842.0,
+      "wilcoxon_p": 1.8282182642594522e-05
+    },
+    "Exp. smoothing vs Equal blend": {
+      "mean_difference": -0.10499319540591856,
+      "cluster_ci95": [
+        -0.2760499811993487,
+        0.005008327893777342
+      ],
+      "share_of_resamples_better": 0.9618,
+      "t": -3.7626155034843305,
+      "t_p": 0.00019309859345703983,
+      "wilcoxon_W": 33311.0,
+      "wilcoxon_p": 0.001222486182447902
+    },
+    "Exp. smoothing vs AR(1)": {
+      "mean_difference": -0.04383270687722696,
+      "cluster_ci95": [
+        -0.10829934385999261,
+        0.02186924245565574
+      ],
+      "share_of_resamples_better": 0.9058,
+      "t": -1.5484851315141672,
+      "t_p": 0.1222904482969594,
+      "wilcoxon_W": 37106.0,
+      "wilcoxon_p": 0.10573973591452733
     }
   }
 }
