@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from .features import FEATURES, GENERIC, impute
-from .holdout import references
+from .holdout import references, smoothing_forecast
 from .models import make_model
 from .stats import cluster_bootstrap, sign_test
 
@@ -16,6 +16,7 @@ def predict_all(table, cfg):
         train = (table["pid"] != pid).to_numpy()
         X, y, held_out = impute(table, train), table["y"], table[~train]
         out = held_out[["pid", "date", "y"]].assign(**references(held_out))
+        out["Exp. smoothing"], out["Smoothing weight"] = smoothing_forecast(table[train], held_out)
 
         def forecast(name, params, columns, target=y):
             model = make_model(name, params, settings["seed"]).fit(X.loc[train, columns], target[train])
@@ -34,7 +35,7 @@ def predict_all(table, cfg):
 def run(table, daily, cfg):
     """Return (per-person MAE, cohort summary, statistics, day-level forecasts)."""
     forecasts = predict_all(table, cfg)
-    methods = [c for c in forecasts.columns if c not in ("pid", "date", "y")]
+    methods = [c for c in forecasts.columns if c not in ("pid", "date", "y", "Smoothing weight")]
     error = forecasts[methods].sub(forecasts["y"], axis=0)
     per_person = error.abs().groupby(forecasts["pid"]).mean()
     survey = daily.groupby("pid")["readiness"]
@@ -51,7 +52,8 @@ def run(table, daily, cfg):
                                 per_person[methods].lt(per_person["Persistence"] - 1e-9, axis=0).sum()})
     tests = {}
     for a, b in [("Personalized", "Generic"), ("Personalized", "Persistence"), ("Personalized", "Equal blend"),
-                 ("Equal blend", "Persistence"), ("Ridge personalized", "Persistence")]:
+                 ("Equal blend", "Persistence"), ("Ridge personalized", "Persistence"), ("Exp. smoothing", "Persistence"),
+                 ("Personalized", "Exp. smoothing"), ("Exp. smoothing", "Equal blend")]:
         for label, people in [("all_16", per_person), ("posthoc_13", kept)]:
             difference = (people[a] - people[b]).round(12)
             wins, p = sign_test(difference)
@@ -59,3 +61,15 @@ def run(table, daily, cfg):
             tests[f"{a} vs {b} ({label})"] = {"mean_difference": float(difference.mean()), "ci95": ci,
                                               "people_better": wins, "people": len(people), "sign_test_p": p}
     return per_person.join(bias), summary, tests, forecasts
+
+
+def threshold_sweep(per_person, forecasts):
+    """Repeat the post-hoc screening over a grid of limits: smallest SD, largest distance from the grand mean."""
+    distance = (per_person["mean_readiness"] - round(forecasts["y"].mean(), 2)).abs()
+    rows = []
+    for sd_limit in np.arange(0, 1.01, 0.05).round(2):
+        for mean_limit in np.arange(1, 3.01, 0.05).round(2):
+            kept = per_person[(per_person["sd_readiness"] >= sd_limit) & (distance <= mean_limit)]
+            rows.append({"sd_limit": sd_limit, "mean_limit": mean_limit, "people": len(kept), "p05_kept": "p05" in kept.index,
+                         "Persistence": kept["Persistence"].mean(), "Personalized": kept["Personalized"].mean()})
+    return pd.DataFrame(rows)

@@ -21,6 +21,17 @@ def ar1_forecast(train_rows, test_rows):
     return forecast
 
 
+def smoothing_weights(rows):
+    """Candidate weights of exponential smoothing for which the table holds a forecast."""
+    return [c for c in rows.columns if c.startswith("smooth_")]
+
+
+def smoothing_forecast(train_rows, test_rows):
+    """Exponential smoothing with the weight that has the lowest MAE on the training transitions."""
+    error = train_rows[smoothing_weights(train_rows)].sub(train_rows["y"], axis=0).abs().mean()
+    return test_rows[error.idxmin()], float(error.idxmin().split("_")[1])
+
+
 def references(rows):
     """Forecasts that need no training. `mean` covers all reports up to and including day t."""
     return {"Persistence": rows["readiness"], "Personal mean": rows["mean_to_today"],
@@ -35,6 +46,7 @@ def run(data, cfg):
     """Return (score table, day-level predictions, statistics of the best model against persistence)."""
     test, y = data.test_rows, data.y_test
     simple = {**references(test), "AR(1)": ar1_forecast(data.table[data.train], test)}
+    simple["Exp. smoothing"], weight = smoothing_forecast(data.table[data.train], test)
     rows = [[name, "reference", *_scores(y, p), 0.0, 0.0] for name, p in simple.items()]
     predictions = test[["pid", "date", "y"]].assign(**simple)
     for name, params in cfg["models"].items():
@@ -54,8 +66,11 @@ def run(data, cfg):
     best = table[table["kind"] == "learned"].sort_values("MAE")["model"].iloc[0]
     error = predictions.drop(columns=["pid", "date", "y"]).sub(y, axis=0).abs()
     boot = cfg["bootstrap"]
-    summary = {"best_model": best, "n_train": len(data.y_train), "n_test": len(y),
+    summary = {"best_model": best, "smoothing_weight": weight, "n_train": len(data.y_train), "n_test": len(y),
                "within_1_point": {m: float((error[m] <= 1).mean()) for m in (best, "Persistence")},
                "comparisons_seed0": {f"{best} vs {ref}": compare(error[best], error[ref], test["pid"], **boot)
-                                     for ref in simple}}
+                                     for ref in simple},
+               "smoothing_vs_references": {f"Exp. smoothing vs {ref}": compare(error["Exp. smoothing"], error[ref],
+                                                                              test["pid"], **boot)
+                                           for ref in simple if ref != "Exp. smoothing"}}
     return table, predictions, summary

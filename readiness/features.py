@@ -26,6 +26,21 @@ def to_days(daily):
     return pd.concat(parts, ignore_index=True)
 
 
+def add_smoothing(table, daily, weights):
+    """Exponentially smoothed readiness up to and including day t, one column per weight.
+
+    The first report starts the average; days without a report leave it unchanged.
+    """
+    reports = daily.dropna(subset=["readiness"]).assign(date=lambda d: pd.to_datetime(d["date"]))
+    reports = reports.sort_values(["pid", "date"])[["pid", "date", "readiness"]]
+    for weight in weights:
+        reports[f"smooth_{weight:.2f}"] = reports.groupby("pid")["readiness"].transform(
+            lambda s, a=weight: s.ewm(alpha=a, adjust=False).mean())
+    out = table.merge(reports.drop(columns="readiness"), on=["pid", "date"], how="left", validate="one_to_one")
+    out.index = table.index
+    return out
+
+
 def build_features(daily, min_days):
     sql = (ROOT / "sql" / "features.sql").read_text(encoding="utf-8").replace("{MIN_DAYS}", str(int(min_days)))
     with duckdb.connect() as con:
