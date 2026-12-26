@@ -7,7 +7,7 @@ authors: &authors
   - {family-names: Nguyen, given-names: Minh-Triet, affiliation: FPT University HCM City, orcid: "https://orcid.org/0009-0006-0519-9479"}
   - {family-names: Trinh, given-names: Phuc Thien, affiliation: FPT University HCM City, orcid: "https://orcid.org/0009-0005-6156-0313"}
   - {family-names: Nguyen, given-names: Hung Trong, affiliation: FPT University HCM City, orcid: "https://orcid.org/0009-0002-9448-3041"}
-  - {family-names: Le, given-names: Thu, affiliation: "PKTmode LAB, FPT University HCM City"}
+  - {family-names: Le, given-names: Thu, affiliation: "PKTmode LAB, FPT University HCM City", orcid: "https://orcid.org/0009-0008-3480-8311"}
 preferred-citation:
   type: conference-paper
   title: Predicting Subjective Readiness in Sports Participants with Personalized Baselines and Explainable AI
